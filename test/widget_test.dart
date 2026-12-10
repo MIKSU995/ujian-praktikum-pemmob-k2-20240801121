@@ -1,30 +1,95 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:ujian_praktikum/main.dart';
+import 'package:ujian_praktikum/models/room_booking.dart';
+import 'package:ujian_praktikum/screens/detail_reservasi_screen.dart';
+import 'package:ujian_praktikum/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('Unit Test 1: Konversi JSON menjadi objek RoomBooking', () {
+    final jsonSample = {
+      'id': 1,
+      'roomName': 'Ruang Diskusi Perpus B',
+      'bookerName': 'Fahmi Hartanto',
+      'notes': 'Diskusi kelompok Pemrograman Mobile',
+      'isBooked': true,
+      'latitude': -6.178306,
+      'longitude': 106.974210,
+    };
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final room = RoomBooking.fromJson(jsonSample);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(room.id, 1);
+    expect(room.roomName, 'Ruang Diskusi Perpus B');
+    expect(room.bookerName, 'Fahmi Hartanto');
+    expect(room.isBooked, true);
+    expect(room.latitude, -6.178306);
+  });
+
+  test('Unit Test 2: Hitung jumlah ruang berstatus isBooked == true', () {
+    final listRuang = [
+      RoomBooking(
+        id: 1,
+        roomName: 'Ruang A',
+        bookerName: 'Fahmi',
+        notes: 'Catatan A',
+        isBooked: true,
+        latitude: -6.17,
+        longitude: 106.97,
+      ),
+      RoomBooking(
+        id: 2,
+        roomName: 'Ruang B',
+        bookerName: '',
+        notes: 'Catatan B',
+        isBooked: false,
+        latitude: -6.17,
+        longitude: 106.97,
+      ),
+    ];
+
+    expect(RoomBooking.countBookedRooms(listRuang), 1);
+
+    listRuang[0] = listRuang[0].copyWith(bookerName: '', isBooked: false);
+    expect(RoomBooking.countBookedRooms(listRuang), 0);
+  });
+
+  testWidgets('Widget Test 3: Judul AppBar #121 & validasi form kosong',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const StudyRoomApp());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.textContaining('#121'),
+      ),
+      findsOneWidget,
+    );
+
+    final dummyRoom = RoomBooking(
+      id: 1,
+      roomName: 'Ruang Uji',
+      bookerName: '',
+      notes: 'Wi-Fi',
+      isBooked: false,
+      latitude: -6.178306,
+      longitude: 106.974210,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('id'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: DetailReservasiScreen(room: dummyRoom),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('btn_confirm_book')));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }

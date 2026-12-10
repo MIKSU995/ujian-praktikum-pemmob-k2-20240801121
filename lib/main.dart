@@ -1,116 +1,104 @@
 import 'package:flutter/material.dart';
+import 'l10n/app_localizations.dart';
+import 'screens/portal_screen.dart';
 
-void main() => runApp(
-  const MaterialApp(debugShowCheckedModeBanner: false, home: HalamanUtama()),
-);
+void main() => runApp(const StudyRoomApp());
 
-class HalamanUtama extends StatefulWidget {
-  const HalamanUtama({super.key});
+class StudyRoomApp extends StatefulWidget {
+  const StudyRoomApp({super.key});
 
   @override
-  State<HalamanUtama> createState() => _HalamanUtamaState();
+  State<StudyRoomApp> createState() => _StudyRoomAppState();
 }
 
-class _HalamanUtamaState extends State<HalamanUtama> {
-  // 1. Penampung data & controller input (Selalu taruh di atas build!)
-  final List<Map<String, dynamic>> daftarItem = [];
-  final TextEditingController namaController = TextEditingController();
-  final TextEditingController angkaController = TextEditingController();
+class _StudyRoomAppState extends State<StudyRoomApp> {
+  // NIM Ganjil (20240801121): Default Dark Mode & Bahasa Indonesia ('id')
+  bool isDarkMode = true;
+  Locale currentLocale = const Locale('id');
 
-  // 2. Fungsi Tambah Data (CREATE)
-  void tambahData() {
-    if (namaController.text.isEmpty || angkaController.text.isEmpty) return;
-
+  void toggleTheme() => setState(() => isDarkMode = !isDarkMode);
+  void toggleLocale() {
     setState(() {
-      daftarItem.add({
-        'nama': namaController.text,
-        'nilai': int.tryParse(angkaController.text) ?? 0,
-      });
-    });
-
-    namaController.clear();
-    angkaController.clear();
-  }
-
-  // 3. Fungsi Hapus Data (DELETE)
-  void hapusData(int index) {
-    setState(() {
-      daftarItem.removeAt(index);
+      currentLocale = currentLocale.languageCode == 'id'
+          ? const Locale('en')
+          : const Locale('id');
     });
   }
-
-  // Fungsi Edit Data 
-  void ediData(int index, String namaBaru, int nilaiBaru) {
-    setState(() {
-      daftarItem[index] = {
-        'nama': namaBaru,
-        'nilai': nilaiBaru,
-      };
-    });
-  };
-} 
-
-  // 4. Contoh Kalkulasi Otomatis
-  int hitungTotal () {
-    int total = 0;
-    for (var item in daftarItem) {
-      total += item['nilai'] as int;
-    }
-    return total;
-  } 
 
   @override
   Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Study Room Booking #121',
+      locale: currentLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      // Ketentuan B: Warna Primer Oranye / Amber untuk NIM Ganjil
+      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.amber,
+        brightness: Brightness.light,
+      ),
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        colorSchemeSeed: Colors.amber,
+        brightness: Brightness.dark,
+      ),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => SplashScreen(
+              onToggleLocale: toggleLocale,
+            ),
+        '/portal': (context) => PortalUtamaScreen(
+              isDarkMode: isDarkMode,
+              currentLocale: currentLocale,
+              onToggleTheme: toggleTheme,
+              onToggleLocale: toggleLocale,
+            ),
+      },
+    );
+  }
+}
+
+class SplashScreen extends StatelessWidget {
+  final VoidCallback onToggleLocale;
+  const SplashScreen({super.key, required this.onToggleLocale});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Studi Kasus Ujian')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            // Bagian Form Input
-            TextField(
-              controller: namaController,
-              decoration: const InputDecoration(labelText: 'Nama Item'),
-            ),
-            TextField(
-              controller: angkaController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Harga / Jumlah'),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: tambahData,
-              child: const Text('Simpan Data'),
-            ),
-            const Divider(height: 24),
-
-            // Info Total
-            Text(
-              'Total Keseluruhan: ${hitungTotal()}',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-
-            // Bagian Daftar Data (READ)
-            Expanded(
-              child: ListView.builder(
-                itemCount: daftarItem.length,
-                itemBuilder: (context, index) {
-                  final item = daftarItem[index];
-                  return Card(
-                    child: ListTile(
-                      title: Text(item['nama']),
-                      subtitle: Text('Nilai: ${item['nilai']}'),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => hapusData(index),
-                     ),
-                    ),
-                  );
-                },
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: [
+          IconButton(
+            onPressed: onToggleLocale,
+            icon: const Icon(Icons.language),
+          ),
+        ],
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.meeting_room, size: 80, color: Colors.amber),
+              const SizedBox(height: 16),
+              Text(l10n.appTitle,
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              const Text('Fahmi Hartanto • NIM: 20240801121'),
+              const SizedBox(height: 28),
+              ElevatedButton(
+                onPressed: () =>
+                    Navigator.pushReplacementNamed(context, '/portal'),
+                child: Text(l10n.bookRoom),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
