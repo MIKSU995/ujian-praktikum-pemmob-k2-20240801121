@@ -70,3 +70,46 @@ ujian_praktikum/
 ├── release/
 │   └── app-release.apk                     # Berkas instalasi Android hasil build release
 └── screenshots/                            # Dokumentasi visual antarmuka dan pengujian
+```
+
+---
+
+### BAB 3. DOKUMENTASI VISUAL ANTARMUKA DAN PENGUJIAN
+
+#### 3.1 Halaman *Splash* / *Onboarding* (`Dark Mode` Awal)
+![Halaman Splash Study Room Booking #121](screenshots/01_splash_screen.jpeg)
+
+**Penjelasan:**
+* Menampilkan halaman awal aplikasi dalam mode tema bawaan **Dark Mode** dengan aksen warna primer **Amber** (`Colors.amber`) sesuai ketentuan NIM ganjil.
+* Bilah aplikasi (*AppBar*) memuat identitas judul **Study Room Booking #121** serta ikon pengubah bahasa di sudut kanan atas.
+* Bagian tengah menampilkan ikon pintu berwarna *Amber*, nama aplikasi, identitas mahasiswa (**Fahmi Hartanto • NIM: 20240801121**), dan tombol **Pesan Ruang** untuk masuk ke halaman portal utama (`/portal`).
+
+#### 3.2 Halaman Portal Daftar Ruang (`GridView` 2 Kolom & *Navigation Drawer*)
+![Halaman Portal dan Navigation Drawer](screenshots/02_portal_drawer_grid.jpeg)
+
+**Penjelasan:**
+* Menampilkan halaman portal utama (`/#/portal`) dengan tata letak daftar ruang berbentuk **`GridView` 2 kolom** (terlihat kartu ruang `#2 Ruang Kolaborasi Digital B` beserta keterangan lokasi, fasilitas, dan tombol hapus `DELETE`).
+* Panel **Navigation Drawer** di sisi kiri menampilkan identitas pengguna (**Fahmi Hartanto**, **NIM: 20240801121 (#121)**) serta tiga menu navigasi utama: **Nama Ruang**, **Ringkasan Reservasi (0)**, dan **Ruang Dipesan**.
+* Pada sudut kanan atas *AppBar* tersedia tombol cepat pengubah bahasa (**ID**) dan tombol pengubah tema (**Light/Dark Mode**).
+
+#### 3.3 Halaman Ringkasan Reservasi
+![Halaman Ringkasan Reservasi](screenshots/03_ringkasan_reservasi.jpeg)
+
+**Penjelasan:**
+* Menampilkan halaman ringkasan reservasi yang menghitung total ruang yang sedang dipesan oleh pengguna (**Ruang Dipesan: 0** saat belum ada reservasi aktif).
+* Mendukung pembaruan status secara dinamis seiring penambahan atau penghapusan data reservasi yang tersinkronisasi dengan penyimpanan lokal (`room_bookings.json`).
+
+#### 3.4 Halaman Pengaturan Profil, Tema, dan Bahasa
+![Halaman Pengaturan Tema dan Bahasa](screenshots/04_pengaturan_tema_bahasa.jpeg)
+
+**Penjelasan:**
+* Menampilkan kartu profil mahasiswa (**Fahmi Hartanto**, **NIM: 20240801121 • Ruang Dipesan: 0**).
+* Menyediakan sakelar (*switch*) **Mode Gelap** untuk beralih antara tampilan *Light Mode* dan *Dark Mode*.
+* Menyediakan tombol **Bahasa / Language (ID / EN)** untuk mengubah bahasa antarmuka secara langsung antara Bahasa Indonesia (`id`) dan Bahasa Inggris (`en`).
+
+#### 3.5 Hasil Kompilasi APK Release & Pengujian Otomatis (`flutter test`)
+![Hasil Build APK Release dan Flutter Test](screenshots/05_build_apk_dan_testing.jpeg)
+
+**Penjelasan:**
+* Perintah `flutter build apk --release` berhasil membangun berkas instalasi Android `build\app\outputs\flutter-apk\app-release.apk` berukuran **50.3MB**, yang kemudian disalin ke direktori `release\app-release.apk`.
+* Perintah `flutter test` menjalankan seluruh skenario pengujian otomatis dan menghasilkan status **`00:03 +3: All tests passed!`** (seluruh 3 skenario pengujian lulus 100%).
